@@ -6,7 +6,7 @@ const SHIFT_KEY=KEY+'_calendarShifts';
 const SHIFT_LABELS={morning:'ช่วงเช้า',night:'ช่วงกลางคืน',off:'วันหยุด',training:'เทรน'};
 let dayShifts=loadShifts();
 function loadShifts(){try{return JSON.parse(localStorage.getItem(SHIFT_KEY)||'{}')||{};}catch{return {};}}
-function persistShifts(){if(location.hash.startsWith('#share='))return;try{localStorage.setItem(SHIFT_KEY,JSON.stringify(dayShifts));document.getElementById('saveState').textContent='บันทึกในอุปกรณ์นี้แล้ว';}catch{document.getElementById('saveState').textContent='พื้นที่จัดเก็บเต็ม';}}
+function persistShifts(){if(location.hash.startsWith('#share=')||new URLSearchParams(location.search).has('view'))return;try{localStorage.setItem(SHIFT_KEY,JSON.stringify(dayShifts));document.getElementById('saveState').textContent='บันทึกในอุปกรณ์นี้แล้ว';}catch{document.getElementById('saveState').textContent='พื้นที่จัดเก็บเต็ม';}}
 function shiftFromValue(value){const raw=String(value??'').trim().toLowerCase();const v=raw.replace(/\s+/g,'');if(!v)return '';const map={d:'morning',l:'training',o:'off',learningjob:'training',morning:'morning',am:'morning',m:'morning',day:'morning',yellow:'morning','ช่วงเช้า':'morning','เช้า':'morning','กะเช้า':'morning','กลางวัน':'morning',night:'night',pm:'night',n:'night',evening:'night',purple:'night','ช่วงกลางคืน':'night','กลางคืน':'night','กะกลางคืน':'night','กะดึก':'night','เย็น':'night',off:'off',holiday:'off',grey:'off',gray:'off','วันหยุด':'off','หยุด':'off','หยุดงาน':'off',training:'training','เทรน':'training','อบรม':'training','เรียนรู้งาน':'training'};if(map[v])return map[v];if(/หยุด|off|holiday/i.test(raw))return 'off';if(/กลางคืน|กะดึก|เย็น|night|evening|15[:.]?00/i.test(raw))return 'night';if(/เช้า|กลางวัน|morning|08[:.]?00|09[:.]?00/i.test(raw))return 'morning';if(/อบรม|เทรน|training/i.test(raw))return 'training';return '';}
 function shiftLabel(value){return SHIFT_LABELS[value]||'';}
 const seed=[
@@ -16,7 +16,7 @@ const seed=[
 let records=loadRecords(), viewMonth=new Date(2026,10,1), selectedDate='2026-11-24', slideIndex=0;
 function loadRecords(){try{const raw=localStorage.getItem(KEY)||localStorage.getItem('internshipDailyReport_v1');return raw?JSON.parse(raw):seed.map(r=>({...r}));}catch{return seed.map(r=>({...r}));}}
 function getShift(date,record=null){return dayShifts[date]||record?.shift||records.find(r=>r.date===date&&r.shift)?.shift||'';}
-function persist(){if(location.hash.startsWith('#share='))return;try{localStorage.setItem(KEY,JSON.stringify(records));document.getElementById('saveState').textContent='บันทึกในอุปกรณ์นี้แล้ว';}catch{document.getElementById('saveState').textContent='พื้นที่จัดเก็บเต็ม';}}
+function persist(){if(location.hash.startsWith('#share=')||new URLSearchParams(location.search).has('view'))return;try{localStorage.setItem(KEY,JSON.stringify(records));document.getElementById('saveState').textContent='บันทึกในอุปกรณ์นี้แล้ว';}catch{document.getElementById('saveState').textContent='พื้นที่จัดเก็บเต็ม';}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function dateLabel(d){if(!d)return '-';const [y,m,day]=d.split('-').map(Number);return new Intl.DateTimeFormat('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,day));}
 function nonempty(v){return v&&String(v).trim()!==''&&String(v).trim()!=='-';}
@@ -191,3 +191,22 @@ btn.onclick=async()=>{
 };}
 window.addEventListener('hashchange',()=>location.reload());
 if(location.hash.startsWith('#share='))openSharedLink();
+
+// Fixed link for family: <site>/?view reads schedule.json (shifts only), read-only.
+async function openPublicSchedule(){
+  document.body.classList.add('readonly');records=[];dayShifts={};render();switchView('calendar');
+  try{
+    const res=await fetch('schedule.json',{cache:'no-store'});if(!res.ok)throw new Error();
+    dayShifts=await res.json();
+    const today=toISO(new Date()),dates=Object.keys(dayShifts).sort();
+    selectedDate=dayShifts[today]?today:(dates[dates.length-1]||today);
+    if(!dayShifts[today]&&dates.length)selectedDate=dates.find(d=>d>today)||selectedDate;
+    viewMonth=new Date(+selectedDate.slice(0,4),+selectedDate.slice(5,7)-1,1);
+    render();document.getElementById('saveState').textContent='โหมดดูอย่างเดียว';
+  }catch{alert('ยังโหลดตารางไม่ได้ กรุณาลองใหม่ภายหลัง');}
+}
+{const btn=document.createElement('button');btn.className='btn secondary';btn.type='button';btn.textContent='ดาวน์โหลด schedule.json';
+btn.onclick=()=>{if(!Object.keys(dayShifts).length)return alert('ยังไม่มีข้อมูลกะ กรุณานำเข้าตารางเวรก่อน');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(dayShifts,null,1)],{type:'application/json'}));a.download='schedule.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+document.querySelector('.import-actions').appendChild(btn);}
+if(new URLSearchParams(location.search).has('view')&&!location.hash.startsWith('#share='))openPublicSchedule();
