@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Internship Daily Report</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div><div class="eyebrow">COOPERATIVE EDUCATION</div><h1>Internship Report</h1></div>
+    <div class="top-actions"><span id="saveState" class="save-state">บันทึกในอุปกรณ์นี้</span><button class="btn ghost" id="presentBtn">โหมดนำเสนอ</button></div>
+  </header>
+  <main class="container">
+    <div id="skyHero" class="sky-hero"><span></span></div>
+    <section class="toolbar card import-toolbar">
+      <div><h2>นำเข้าข้อมูลและจัดการรายงาน</h2><p>นำเข้าบันทึกงานจาก Excel, ตารางเวรจาก Excel หรือภาพตารางเวรรายเดือน</p></div>
+      <div class="toolbar-actions import-actions">
+        <label class="btn secondary" for="importFile">นำเข้ารายงาน Excel</label><input id="importFile" type="file" accept=".xlsx,.xls" hidden>
+        <label class="btn secondary" for="importScheduleFile">นำเข้าตารางเวร Excel</label><input id="importScheduleFile" type="file" accept=".xlsx,.xls" hidden>
+        <label class="btn secondary" for="importShiftImage">นำเข้าภาพตารางเวร</label><input id="importShiftImage" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <button class="btn primary" id="exportBtn">ส่งออก Excel</button>
+      </div>
+      <div class="image-import-options"><label>เดือนของตารางเวร <input id="shiftImageMonth" type="month" value="2026-12"></label><small>เลือกเดือนให้ตรงกับภาพก่อนนำเข้า สำหรับภาพ ให้แตะแถวของ Air บนภาพเพื่ออ่านสีในแต่ละวัน</small></div>
+    </section>
+    <section class="stats" id="stats">
+      <article class="stat card"><span>ช่วงเวลาสหกิจ</span><strong>117</strong><small>วันปฏิทิน</small></article>
+      <article class="stat card"><span>วันที่มีบันทึก</span><strong id="recordDays">1</strong><small>วัน</small></article>
+      <article class="stat card"><span>รายการงาน</span><strong id="recordCount">2</strong><small>รายการในตาราง</small></article>
+      <article class="stat card"><span>งานที่ยังไม่เสร็จ</span><strong id="pendingCount">0</strong><small>รายการ</small></article>
+    </section>
+    <nav class="tabs"><button class="tab active" data-view="dashboard">ภาพรวม</button><button class="tab" data-view="calendar">ปฏิทินและรายงาน</button><button class="tab" data-view="table">ตารางข้อมูล</button></nav>
+    <section id="dashboardView" class="view">
+      <div class="section-heading"><div><div class="eyebrow">OVERVIEW</div><h2>ภาพรวมการฝึกสหกิจศึกษา</h2></div><button class="btn primary" id="addFromDash">+ เพิ่มบันทึกงาน</button></div>
+      <div class="dashboard-grid">
+        <article class="card welcome"><div class="eyebrow">DAILY WORK JOURNAL</div><h2>บันทึกการทำงาน<br>และพัฒนาทักษะ</h2><p>รวบรวมงานที่ได้รับมอบหมาย สิ่งที่ดำเนินการ ผลลัพธ์ และหลักฐานการส่งมอบไว้ในที่เดียว</p><div class="date-range">23 พ.ย. 2569 <span>—</span> 19 มี.ค. 2570</div></article>
+        <article class="card recent"><div class="section-heading compact"><h3>บันทึกล่าสุด</h3><button class="text-btn" data-goto="calendar">ดูปฏิทิน</button></div><div id="recentList"></div></article>
+      </div>
+      <article class="card note"><strong>วิธีใช้งาน</strong><p>เลือก “นำเข้า Excel” เพื่อโหลดตารางของคุณ จากนั้นสามารถเพิ่มหรือแก้ไขรายการ และกด “ส่งออก Excel” เพื่อดาวน์โหลดไฟล์ฉบับปรับปรุงได้</p></article>
+    </section>
+    <section id="calendarView" class="view hidden">
+      <div class="section-heading"><div><div class="eyebrow">WORK CALENDAR</div><h2>ปฏิทินและรายงานรายวัน</h2></div><button class="btn primary" id="addFromCalendar">+ เพิ่มบันทึกงาน</button></div>
+      <div class="calendar-layout"><article class="card calendar-card"><div class="calendar-head"><button class="icon-btn" id="prevMonth" aria-label="เดือนก่อน">‹</button><h3 id="monthLabel"></h3><button class="icon-btn" id="nextMonth" aria-label="เดือนถัดไป">›</button></div><div class="calendar-grid" id="calendarGrid"></div><div class="legend shift-legend">
+        <span class="legend-item"><i class="shift-dot morning"></i>กะเช้า</span>
+        <span class="legend-item"><i class="shift-dot off"></i>วันหยุด</span>
+        <span class="legend-item"><i class="shift-dot night"></i>กะกลางคืน</span>
+        <span class="legend-item"><i class="shift-dot training"></i>เทรน</span>
+      </div></article><article class="card detail-card"><div class="section-heading compact"><div><div class="eyebrow">DAILY DETAIL</div><h3 id="detailTitle">เลือกรายการจากปฏิทิน</h3></div></div><div id="dayDetail" class="empty">เลือกวันที่เพื่อดูรายละเอียดงาน</div></article></div>
+    </section>
+    <section id="tableView" class="view hidden">
+      <div class="section-heading"><div><div class="eyebrow">ALL RECORDS</div><h2>ตารางบันทึกงานทั้งหมด</h2></div><button class="btn primary" id="addFromTable">+ เพิ่มบันทึกงาน</button></div>
+      <article class="card table-card"><div class="table-wrap"><table><thead><tr><th>วันที่</th><th>งานที่ได้รับมอบหมาย</th><th>สิ่งที่จะทำ</th><th>ผลลัพธ์ที่ทำเสร็จ</th><th>ผลลัพธ์ที่ส่งมอบ</th><th>สิ่งที่ยังไม่เสร็จ</th><th>ความเห็นพนักงานพี่เลี้ยง</th><th>หลักฐานการมอบหมายงาน</th><th>กะการทำงาน</th><th></th></tr></thead><tbody id="recordsBody"></tbody></table></div></article>
+    </section>
+  </main>
+  <dialog id="recordDialog" class="dialog"><form id="recordForm" method="dialog"><div class="dialog-head"><div><div class="eyebrow">DAILY LOG</div><h2 id="formTitle">เพิ่มบันทึกงาน</h2></div><button type="button" class="icon-btn" id="closeDialog">×</button></div><input type="hidden" id="editIndex"><div class="form-grid"><label>วันที่<input id="fDate" type="date" required min="2026-11-23" max="2027-03-19"></label>
+      <label>ประเภทวัน / กะ<select id="fShift"><option value="">ไม่ระบุ</option><option value="morning">ช่วงเช้า</option><option value="off">วันที่หยุด</option><option value="night">ช่วงกลางคืน</option><option value="training">เทรน</option></select></label>
+      <label class="wide">งานที่ได้รับมอบหมาย<textarea id="fAssigned" rows="2"></textarea></label><label class="wide">สิ่งที่จะทำ<textarea id="fPlan" rows="3"></textarea></label><label class="wide">ผลลัพธ์ที่ทำเสร็จ<textarea id="fDone" rows="3"></textarea></label><label class="wide">ผลลัพธ์ที่ส่งมอบ<textarea id="fDeliver" rows="2"></textarea></label><label class="wide">สิ่งที่ยังไม่เสร็จ<textarea id="fPending" rows="2"></textarea></label><label class="wide">ความเห็นพนักงานพี่เลี้ยง<textarea id="fMentor" rows="2"></textarea></label><label class="wide">หลักฐานการมอบหมายงาน<input id="fEvidence" type="text" placeholder="ใส่ชื่อไฟล์ หรือลิงก์หลักฐาน"></label></div><div class="dialog-actions"><button type="button" class="btn ghost" id="cancelDialog">ยกเลิก</button><button type="submit" class="btn primary">บันทึกข้อมูล</button></div></form></dialog>
+  <section id="presentation" class="presentation hidden" aria-label="โหมดนำเสนอ">
+    <div class="presentation-top"><span>INTERNSHIP REPORT PRESENTATION</span><button id="closePresentation" class="btn ghost">ออกจากการนำเสนอ ✕</button></div>
+    <main id="slideContent" class="slide-content"></main>
+    <div class="presentation-bottom"><div class="slide-progress"><span id="slideProgress"></span></div><div class="slide-controls"><button id="prevSlide" class="btn ghost">← ก่อนหน้า</button><span id="slideCounter">1 / 6</span><button id="nextSlide" class="btn primary">ถัดไป →</button></div><small>ใช้ปุ่มลูกศรซ้าย/ขวา หรือกด Esc เพื่อออก</small></div>
+  </section>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body></html>
